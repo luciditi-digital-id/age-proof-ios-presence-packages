@@ -1,164 +1,133 @@
-# Age Proof with Proof of Presence Packages
+# AgeProof Presence for iOS
 
-This repository hosts the **compiled SDK artifacts** for the Age Proof Presence product. It provides public access to iOS packages for integration into mobile applications.
+## Install in your iOS app
 
-> ⚠️ **Note:** This repository does **not** contain the source code for Age Proof. The source code is maintained privately. This repository is solely for distributing compiled packages.
+This repository distributes the compiled AgeProof Presence SDK. The steps below
+install version **1.2.1-beta.4815** using CocoaPods, the recommended integration path.
+Your app must target iOS 16 or later.
 
-> 🔒 **Version Recommendation:** Always use full release versions (e.g., 1.0.0, 2.1.3) when integrating the Age Proof SDK into your applications. Unless explicitly advised by Luciditi, avoid using any `-beta` releases as they may contain unstable features or breaking changes.
+### 1. Install CocoaPods
 
----
-
-## 🤖 Android integration via Maven
-
-For Android, use the package in the [primary GitHub Maven repository](https://github.com/luciditi-digital-id/age-proof-packages).
-
-## 🍏 iOS requirements
-
-- iOS 16 or later.
-- CocoaPods for the SDK's ML Kit and TensorFlow Lite dependencies, including when using Swift Package Manager for the SDK itself.
-- A physical iPhone for presence testing. The current SDK and native dependencies have incompatible simulator architecture requirements.
-- A meaningful `NSCameraUsageDescription` entry in the app's Info.plist, explaining camera use for identity verification.
-
-Import the SDK as `ageProofPresence` (case-sensitive).
-
-## 📱 iOS integration via CocoaPods (recommended)
-
-CocoaPods installs the presence XCFramework and its native dependencies together.
-
-1. Create or update the app's `Podfile`:
-
-   ```ruby
-   platform :ios, '16.0'
-
-   target 'YourApp' do
-     use_frameworks!
-
-     # Replace with a release version supplied by Luciditi, without the v prefix.
-     sdk_version = 'YOUR_RELEASE_VERSION'
-     pod 'ageProofPresence', :podspec => "https://raw.githubusercontent.com/luciditi-digital-id/age-proof-ios-presence-packages/v#{sdk_version}/ageProofPresence.podspec"
-   end
-   ```
-
-2. Run `pod install` in the directory containing the Podfile.
-3. Open the generated `.xcworkspace` in Xcode and select the app scheme and a physical iPhone.
-4. Import the SDK:
-
-   ```swift
-   import ageProofPresence
-   ```
-
-Use the podspec URL rather than a `:git` source: the podspec downloads the release XCFramework ZIP and validates its checksum. Keep `Podfile.lock` under version control.
-
-Do not also add the presence SDK through SPM. When migrating from standard AgeProof, remove the old package product from the app target before linking the presence SDK. CocoaPods manages framework embedding; do not manually change the Pods umbrella framework to **Embed and Sign**.
-
-### 📁 Compose resources
-
-Releases containing the updated resource-aware podspec automatically stage and copy the SDK's Compose resources, including face models, to:
-
-```text
-YourApp.app/compose-resources/composeResources/...
-```
-
-### 🔄 Updating the SDK
-
-Change `sdk_version` to the desired release, then run:
+Install CocoaPods on your Mac if it is not already available. Follow the
+[official CocoaPods installation guide](https://guides.cocoapods.org/using/getting-started.html).
+You can check an existing installation with:
 
 ```sh
-pod update ageProofPresence
+pod --version
 ```
 
-Review and commit the updated Podfile and lockfile.
+### 2. Create or update your Podfile
 
-## 📱 iOS integration via Swift Package Manager (alternative)
+Place the `Podfile` beside your app's `.xcodeproj`. Replace `YourApp` with your
+actual application target name. The SDK version in this example is already set
+for this release.
 
-SPM installs the presence XCFramework, but **cannot install CocoaPods dependencies**. This path requires both package managers and an app-side Compose resource-copy phase. CocoaPods-only integration above handles these together.
-
-1. In Xcode, choose **File → Add Package Dependencies** and enter:
-
-   ```text
-   https://github.com/luciditi-digital-id/age-proof-ios-presence-packages.git
-   ```
-
-2. Choose **Exact Version** and a version supplied by Luciditi. Add the `AgeProofPresence` product to the app target.
-3. Add the native dependencies to the app's Podfile. These versions match `v1.2.0`; for another SDK release, use the exact dependencies from that release's `ageProofPresence.podspec`:
-
-   ```ruby
-   platform :ios, '16.0'
-
-   target 'YourApp' do
-     use_frameworks!
-     pod 'GoogleMLKit/BarcodeScanning', '9.0.0'
-     pod 'GoogleMLKit/FaceDetection', '9.0.0'
-     pod 'MLKitVision', '10.0.0'
-     pod 'TensorFlowLiteObjC', '2.17.0'
-   end
-   ```
-
-4. Run `pod install`, then open the `.xcworkspace`. Do **not** add the `ageProofPresence` pod as well as the SPM product.
-5. Copy the selected XCFramework slice's entire `composeResources` directory into the app at `compose-resources/composeResources`. Adding only the model files or placing them in a separate `.bundle` will not match the runtime lookup path.
-
-For a standard Xcode SPM artifact layout, add a **Run Script** build phase to the app target after **Copy Bundle Resources**, using `/bin/sh` and the following script. Disable **Based on dependency analysis** so resources refresh after SDK updates. Set the app target's **User Script Sandboxing** to **No** for this script to access downloaded package artifacts. Custom package cache locations require adjusting `artifacts` below.
-
-```sh
-set -eu
-case "$PLATFORM_NAME" in
-  iphoneos) slice=ios-arm64 ;;
-  iphonesimulator) slice=ios-arm64-simulator ;;
-  *) echo "error: Unsupported presence SDK platform: $PLATFORM_NAME" >&2; exit 1 ;;
-esac
-
-artifacts="${BUILD_DIR}/../../SourcePackages/artifacts"
-resource_path="*/ageProofPresence.xcframework/${slice}/ageProofPresence.framework/composeResources"
-matches=$(find "$artifacts" -type d -path "$resource_path")
-count=$(printf '%s\n' "$matches" | sed '/^$/d' | wc -l | tr -d ' ')
-if [ "$count" != 1 ]; then
-  echo "error: Expected one presence SDK resource directory; found $count. Check the SPM artifact location." >&2
-  exit 1
-fi
-
-destination="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/compose-resources/composeResources"
-mkdir -p "$destination"
-/usr/bin/ditto "$matches" "$destination"
-```
-
-Import `ageProofPresence` in Swift. The resource script does not resolve the separate simulator limitations.
-
-To update SPM, select the project in Xcode, open **Package Dependencies**, and update the presence package's exact version. Also review that release's podspec and update native pod versions when needed, then run `pod install` (or `pod update` for dependencies being updated).
-
-## Troubleshooting
-
-### Older dependency deployment targets
-
-Some native dependencies and privacy bundles declare deployment targets below those supported by newer Xcode versions. If Xcode reports this, add the following top-level hook to the Podfile (or merge it into an existing `post_install` block), then rerun `pod install`:
+If you already have a Podfile, merge the pod declaration and deployment-target
+hook into it; keep your other dependencies and any existing hook logic.
 
 ```ruby
+platform :ios, '16.0'
+
+target 'YourApp' do
+  use_frameworks!
+
+  pod 'ageProofPresence',
+    :podspec => 'https://raw.githubusercontent.com/luciditi-digital-id/age-proof-ios-presence-packages/v1.2.1-beta.4815/ageProofPresence.podspec'
+end
+
+# Older transitive pods declare deployment targets rejected by current Xcode.
 post_install do |installer|
-  minimum_ios = Gem::Version.new('16.0')
   installer.pods_project.targets.each do |target|
     target.build_configurations.each do |config|
-      current = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
-      if current.nil? || Gem::Version.new(current) < minimum_ios
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = minimum_ios.to_s
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 16.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
       end
     end
   end
 end
 ```
 
-This raises older targets without lowering a dependency that requires a newer version. It does not change architecture exclusions.
+### 3. Install the library
 
-## ❗ Troubleshooting warnings and crashes
+In Terminal, change to the directory containing your Podfile and run:
 
-### Simulator architecture warnings
+```sh
+pod install
+```
 
-`pod install` may warn that `EXCLUDED_ARCHS[sdk=iphonesimulator*]` has conflicting values. The current ML Kit and TensorFlow Lite pods specify different simulator exclusions. Use a physical iPhone for presence testing. These simulator warnings alone do not indicate that device dependency installation failed.
+CocoaPods installs Presence, ML Kit, ONNX Runtime, and the required model resources
+automatically. No separate model-copy step is needed for a Presence-only app.
 
-### Missing Compose resource
+### 4. Open the workspace
 
-If the app reports `MissingResourceException` for a path such as `compose-resources/composeResources/.../facenet_512.tflite`, verify that the installed SDK release includes automatic CocoaPods resource handling, or that the SPM resource-copy phase is configured. **Embed and Sign** is not a replacement for copying resources to this path.
+Open the generated `.xcworkspace` in Xcode and use it for future builds. Select
+your application scheme. If migrating from standard AgeProof, remove that package
+product from your app target: Presence already includes the holder APIs.
 
-### Crash when debugging on a physical iPhone
+### 5. Add permission descriptions
 
-If the app crashes with an exception such as `-[AGXA13FamilyFunctionHandle resourceIndex]: unrecognized selector`, try disabling **GPU Frame Capture** under **Product → Scheme → Edit Scheme → Run → Diagnostics** (the location may vary by Xcode version).
+Add these entries to your app's `Info.plist`, using wording that explains their
+purpose to your users:
 
-In our testing, disabling GPU Frame Capture resolved this crash while **Metal API Validation** remained enabled. The app also worked when launched directly from its icon. This is a troubleshooting workaround for an observed device/toolchain combination, not a required installation step for every customer. GPU Frame Capture affects Xcode debugging sessions; disabling it does not change the distributed app.
+- `NSCameraUsageDescription` — required for camera access.
+- `NSBluetoothAlwaysUsageDescription` — also required for nearby mDoc presentation.
+
+### 6. Import and initialize the SDK
+
+Import the SDK in your Swift integration code:
+
+```swift
+import ageProofPresence
+```
+
+Initialize the SDK using the API key and environment supplied to you by Luciditi,
+then connect activation and presentation methods to your app's flows. Your API
+configuration and account eligibility must support the features you intend to use.
+
+### 7. Build and test on an iPhone
+
+Select a physical iPhone, configure your app's signing team, then build and run.
+The pinned Google MLImage framework does not support arm64 simulator linking.
+Test initialization, camera permissions, face capture, cancellation, and any mDoc
+presentation flows you use.
+
+### 8. Save the dependency versions
+
+Commit both `Podfile` and `Podfile.lock` so your team resolves the same SDK and
+native dependency versions.
+
+## Upgrade to another release
+
+Change the version in the podspec URL to the release supplied to you, then run:
+
+```sh
+pod update ageProofPresence
+```
+
+Review and commit the updated Podfile and lockfile. Existing published releases
+retain their own podspecs; these dependency guarantees apply to this release.
+
+## Dependencies and packaging
+
+The podspec resolves Google ML Kit BarcodeScanning 9.0.0, FaceDetection 9.0.0,
+MLKitVision 10.0.0, and ONNX Runtime Objective-C 1.23.0, including their transitive
+dependencies. It also packages Compose resources and the three ONNX models.
+Do not add a separate ONNX or TensorFlow Lite pod: Presence uses ONNX for face
+matching and liveness inference. Google may include its own inference components
+transitively; those are managed by its podspecs.
+
+The SDK is a static framework. Do not link the standard AgeProof holder as well:
+Presence already includes its holder APIs. The Presence-only installation is
+validated by the publishing pipeline with an unsigned Release iPhone build and
+checksums of the bundled ONNX models. Camera/face matching and end-to-end mDoc
+flows still require device acceptance testing.
+
+Combining Presence and the separately packaged Verifier in one app requires
+additional native linking and resource handling. That combined setup is outside
+the minimal Presence-only installation.
+
+## Swift Package Manager
+
+The binary Swift package is also provided, but SPM alone does not resolve the
+native CocoaPods dependencies. Prefer the single-pod installation above. Do not
+install the Presence binary through both SPM and CocoaPods in the same target.

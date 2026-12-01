@@ -1,8 +1,8 @@
 Pod::Spec.new do |spec|
     spec.name                     = 'ageProofPresence'
-    spec.version                  = '1.2.1-beta.4803'
+    spec.version                  = '1.2.1-beta.4815'
     spec.homepage                 = 'https://github.com/luciditi-digital-id/age-proof-ios-presence-packages'
-    spec.source                   = { :http => 'https://github.com/luciditi-digital-id/age-proof-ios-presence-packages/releases/download/v1.2.1-beta.4803/ageProofPresence.xcframework.zip', :sha256 => '35dcfff4e421d32dc29a739e70d95fbe921c4939204d59e68d2a9e67afef8bc3' }
+    spec.source                   = { :http => 'https://github.com/luciditi-digital-id/age-proof-ios-presence-packages/releases/download/v1.2.1-beta.4815/ageProofPresence.xcframework.zip', :sha256 => '7bf3425d2780b1f46d61638c75a3f4478386d6eaee32f2dd3bd7fecd117eda74' }
     spec.authors                  = 'Arissian'
     spec.license                  = { :type => 'Commercial', :text => 'See LICENSE' }
     spec.summary                  = 'Luciditi Age Proof with Presence Library'
@@ -17,6 +17,12 @@ if [ ! -d "$source_resources" ]; then
     echo "error: AgeProof Presence archive is missing Compose resources" >&2
     exit 1
 fi
+for model in sface.onnx minifasnet_v1se.onnx minifasnet_v2.onnx; do
+    if [ ! -s "$source_resources/luciditi_libraries.ageproof.presence.generated.resources/files/$model" ]; then
+        echo "error: AgeProof Presence archive is missing model $model" >&2
+        exit 1
+    fi
+done
 mkdir -p compose-resources
 /usr/bin/ditto "$source_resources" compose-resources/composeResources
 CMD
@@ -26,6 +32,6 @@ CMD
     spec.dependency 'GoogleMLKit/BarcodeScanning', '9.0.0'
     spec.dependency 'GoogleMLKit/FaceDetection', '9.0.0'
     spec.dependency 'MLKitVision', '10.0.0'
-    spec.dependency 'TensorFlowLiteObjC', '2.17.0'
+    spec.dependency 'onnxruntime-objc', '1.23.0'
 end
 
