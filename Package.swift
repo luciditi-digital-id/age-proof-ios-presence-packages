@@ -10,8 +10,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "AgeProofPresence",
-            url: "https://github.com/luciditi-digital-id/age-proof-ios-presence-packages/releases/download/v1.2.1-beta.4849/ageProofPresence.xcframework.zip",
-            checksum: "43e5fb3be7d51fa68c3ef47da8ca7a23d9ed0314b6df2d212781af7c19c9c65a"
+            url: "https://github.com/luciditi-digital-id/age-proof-ios-presence-packages/releases/download/v1.2.1-beta.4855/ageProofPresence.xcframework.zip",
+            checksum: "65096467625d2616f706ce37233c1af00e2f2115327cccc2bfd88b51ae27c548"
         )
     ]
 )
