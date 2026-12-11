@@ -1,8 +1,8 @@
 Pod::Spec.new do |spec|
     spec.name                     = 'ageProofPresence'
-    spec.version                  = '1.2.1-beta.4845'
+    spec.version                  = '1.2.1-beta.4849'
     spec.homepage                 = 'https://github.com/luciditi-digital-id/age-proof-ios-presence-packages'
-    spec.source                   = { :http => 'https://github.com/luciditi-digital-id/age-proof-ios-presence-packages/releases/download/v1.2.1-beta.4845/ageProofPresence.xcframework.zip', :sha256 => 'f5956633a6df8eb229bd48dff9ca2fb84d96689f13e102bae5d0d32f0b4f153b' }
+    spec.source                   = { :http => 'https://github.com/luciditi-digital-id/age-proof-ios-presence-packages/releases/download/v1.2.1-beta.4849/ageProofPresence.xcframework.zip', :sha256 => '43e5fb3be7d51fa68c3ef47da8ca7a23d9ed0314b6df2d212781af7c19c9c65a' }
     spec.authors                  = 'Arissian'
     spec.license                  = { :type => 'Commercial', :text => 'See LICENSE' }
     spec.summary                  = 'Luciditi Age Proof with Presence Library'

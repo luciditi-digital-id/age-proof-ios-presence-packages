@@ -3,7 +3,7 @@
 ## Install in your iOS app
 
 This repository distributes the compiled AgeProof Presence SDK. The steps below
-install version **1.2.1-beta.4845** using CocoaPods, the recommended integration path.
+install version **1.2.1-beta.4849** using CocoaPods, the recommended integration path.
 Your app must target iOS 16 or later.
 
 ### 1. Install CocoaPods
@@ -32,7 +32,7 @@ target 'YourApp' do
   use_frameworks!
 
   pod 'ageProofPresence',
-    :podspec => 'https://raw.githubusercontent.com/luciditi-digital-id/age-proof-ios-presence-packages/v1.2.1-beta.4845/ageProofPresence.podspec'
+    :podspec => 'https://raw.githubusercontent.com/luciditi-digital-id/age-proof-ios-presence-packages/v1.2.1-beta.4849/ageProofPresence.podspec'
 end
 
 # Older transitive pods declare deployment targets rejected by current Xcode.
